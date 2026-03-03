@@ -1,0 +1,858 @@
+{% extends 'demandes/base.html' %}
+
+{% block title %}Tableau de bord Administrateur{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #f5f8fa;
+    }
+    .sidebar {
+        background-color: #ffffff;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+    .list-group-item.active {
+        background-color: #4e73df;
+        border-color: #4e73df;
+    }
+    .card {
+        border: none;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+    }
+    .card-header {
+        border-bottom: 1px solid #e3e6f0;
+    }
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    }
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%);
+    }
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #36b9cc 0%, #258391 100%);
+    }
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #f6c23e 0%, #dda20a 100%);
+    }
+    .bg-gradient-danger {
+        background: linear-gradient(135deg, #e74a3b 0%, #be2617 100%);
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Menu de navigation latéral -->
+        <div class="col-md-3 col-lg-2">
+            <div class="card sidebar mb-4 sticky-top" style="top: 1rem;">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h5 class="mb-0">Menu administrateur</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush" id="admin-menu">
+                        <a href="#dashboard" class="list-group-item list-group-item-action active" data-bs-toggle="tab">
+                            <i class="bi bi-speedometer2 me-2"></i> Tableau de bord
+                        </a>
+                        <a href="#demandes-diplomes" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                            <i class="bi bi-mortarboard me-2"></i> Demandes de diplômes
+                        </a>
+                        <div class="ps-4">
+                            <a href="#licence" class="list-group-item list-group-item-action border-0 small" data-bs-toggle="tab">
+                                <i class="bi bi-arrow-right me-1"></i> Licence
+                            </a>
+                            <a href="#master" class="list-group-item list-group-item-action border-0 small" data-bs-toggle="tab">
+                                <i class="bi bi-arrow-right me-1"></i> Master
+                            </a>
+                            <a href="#doctorat" class="list-group-item list-group-item-action border-0 small" data-bs-toggle="tab">
+                                <i class="bi bi-arrow-right me-1"></i> Doctorat
+                            </a>
+                        </div>
+
+                        <a href="#etudiants" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                            <i class="bi bi-people me-2"></i> Étudiants
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contenu principal -->
+        <div class="col-md-9 col-lg-10">
+            <div class="tab-content">
+                <!-- Tab Tableau de bord -->
+                <div class="tab-pane fade show active" id="dashboard">
+                    <div class="card mb-4">
+                        
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="card bg-gradient-primary text-white mb-3">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Total des demandes</h5>
+                                            <p class="card-text display-4">{{ demandes.count }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-gradient-success text-white mb-3">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Étudiants inscrits</h5>
+                                            <p class="card-text display-4">{{ etudiants.count }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                         
+                            </div>
+
+                            <!-- Statistiques par type de diplôme -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5 class="mb-3">Statistiques par type de diplôme</h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Type de diplôme</th>
+                                                    <th>En attente</th>
+                                                    <th>En traitement</th>
+                                                    <th>Terminées</th>
+                                                    <th>Rejetées</th>
+                                                    <th>Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for type, stats in stats_par_type.items %}
+                                                <tr>
+                                                    <td>{{ type|title }}</td>
+                                                    <td>{{ stats.en_attente }}</td>
+                                                    <td>{{ stats.en_traitement }}</td>
+                                                    <td>{{ stats.terminee }}</td>
+                                                    <td>{{ stats.rejetee }}</td>
+                                                    <td>{{ stats.total }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Statistiques des 7 derniers jours -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5 class="mb-3">Demandes des 7 derniers jours</h5>
+                                    <div class="row">
+                                        {% for stat in stats_recentes %}
+                                        <div class="col-md-4">
+                                            <div class="card bg-light mb-3">
+                                                <div class="card-body text-center">
+                                                    <h6 class="card-title">{{ stat.type_diplome__type|title }}</h6>
+                                                    <p class="display-4 mb-0">{{ stat.total }}</p>
+                                                    <small class="text-muted">nouvelles demandes</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tab Demandes de diplômes -->
+                <div class="tab-pane fade" id="demandes-diplomes">
+                    <div class="card mb-4">
+                        <div class="card-header bg-gradient-info text-white d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">Demandes de diplômes</h4>
+                            <a href="{% url 'admin_demandes_diplomes' %}" class="btn btn-sm btn-light">Voir toutes</a>
+                        </div>
+                        <div class="card-body">
+                            {% if demandes_diplome %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Étudiant</th>
+                                            <th>Type de diplôme</th>
+                                            <th>Date de demande</th>
+                                            <th>Statut</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for demande in demandes_diplome %}
+                                        <tr>
+                                            <td>{{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</td>
+                                            <td>{{ demande.type_diplome }}</td>
+                                            <td>{{ demande.date_demande|date:"d/m/Y" }}</td>
+                                            <td>
+                                                {% if demande.statut == 'en_attente' %}
+                                                    <span class="badge bg-warning">En attente</span>
+                                                {% elif demande.statut == 'en_traitement' %}
+                                                    <span class="badge bg-primary">En traitement</span>
+                                                {% elif demande.statut == 'terminee' %}
+                                                    <span class="badge bg-success">Terminée</span>
+                                                {% elif demande.statut == 'rejetee' %}
+                                                    <span class="badge bg-danger">Rejetée</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <a href="{% url 'demande_diplome_detail' demande.id %}" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i> Voir
+                                                    </a>
+                                                    {% if demande.statut == 'en_attente' %}
+                                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#verifierDocumentsModal{{ demande.id }}">
+                                                        <i class="bi bi-file-earmark-check"></i> Vérifier documents
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#accepterDiplomeModal{{ demande.id }}">
+                                                        <i class="bi bi-check-circle"></i> Accepter
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejeterDiplomeModal{{ demande.id }}">
+                                                        <i class="bi bi-x-circle"></i> Rejeter
+                                                    </button>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted text-center mb-0">Aucune demande de diplôme à traiter.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tab Licence -->
+                <div class="tab-pane fade" id="licence">
+                    <div class="card mb-4">
+                        <div class="card-header bg-gradient-primary text-white">
+                            <h4 class="mb-0">Demandes de diplôme - Licence</h4>
+                        </div>
+                        <div class="card-body">
+                            {% if demandes_licence %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Étudiant</th>
+                                            <th>Date de demande</th>
+                                            <th>Statut</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for demande in demandes_licence %}
+                                        <tr>
+                                            <td>{{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</td>
+                                            <td>{{ demande.date_demande|date:"d/m/Y" }}</td>
+                                            <td>
+                                                {% if demande.statut == 'en_attente' %}
+                                                    <span class="badge bg-warning">En attente</span>
+                                                {% elif demande.statut == 'en_traitement' %}
+                                                    <span class="badge bg-primary">En traitement</span>
+                                                {% elif demande.statut == 'terminee' %}
+                                                    <span class="badge bg-success">Terminée</span>
+                                                {% elif demande.statut == 'rejetee' %}
+                                                    <span class="badge bg-danger">Rejetée</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <a href="{% url 'demande_diplome_detail' demande.id %}" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i> Voir
+                                                    </a>
+                                                    {% if demande.statut == 'en_attente' %}
+                                                        <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#accepterDiplomeModal{{ demande.id }}">
+                                                            <i class="bi bi-check-circle"></i> Accepter
+                                                        </button>
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejeterDiplomeModal{{ demande.id }}">
+                                                            <i class="bi bi-x-circle"></i> Rejeter
+                                                        </button>
+                                                    {% elif demande.statut == 'en_traitement' %}
+                                                        <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#terminerDiplomeModal{{ demande.id }}">
+                                                            <i class="bi bi-check-circle"></i> Terminer
+                                                        </button>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted text-center mb-0">Aucune demande de licence à traiter.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tab Master -->
+                <div class="tab-pane fade" id="master">
+                    <div class="card mb-4">
+                        <div class="card-header bg-gradient-success text-white">
+                            <h4 class="mb-0">Demandes de diplôme - Master</h4>
+                        </div>
+                        <div class="card-body">
+                            {% if demandes_master %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Étudiant</th>
+                                            <th>Date de demande</th>
+                                            <th>Statut</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for demande in demandes_master %}
+                                        <tr>
+                                            <td>{{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</td>
+                                            <td>{{ demande.date_demande|date:"d/m/Y" }}</td>
+                                            <td>
+                                                {% if demande.statut == 'en_attente' %}
+                                                    <span class="badge bg-warning">En attente</span>
+                                                {% elif demande.statut == 'en_traitement' %}
+                                                    <span class="badge bg-primary">En traitement</span>
+                                                {% elif demande.statut == 'terminee' %}
+                                                    <span class="badge bg-success">Terminée</span>
+                                                {% elif demande.statut == 'rejetee' %}
+                                                    <span class="badge bg-danger">Rejetée</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <a href="{% url 'demande_diplome_detail' demande.id %}" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i> Voir
+                                                    </a>
+                                                    {% if demande.statut == 'en_attente' %}
+                                                        <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#accepterDiplomeModal{{ demande.id }}">
+                                                            <i class="bi bi-check-circle"></i> Accepter
+                                                        </button>
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejeterDiplomeModal{{ demande.id }}">
+                                                            <i class="bi bi-x-circle"></i> Rejeter
+                                                        </button>
+                                                    {% elif demande.statut == 'en_traitement' %}
+                                                        <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#terminerDiplomeModal{{ demande.id }}">
+                                                            <i class="bi bi-check-circle"></i> Terminer
+                                                        </button>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted text-center mb-0">Aucune demande de master à traiter.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tab Doctorat -->
+                <div class="tab-pane fade" id="doctorat">
+                    <div class="card mb-4">
+                        <div class="card-header bg-gradient-danger text-white">
+                            <h4 class="mb-0">Demandes de diplôme - Doctorat</h4>
+                        </div>
+                        <div class="card-body">
+                            {% if demandes_doctorat %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Étudiant</th>
+                                            <th>Date de demande</th>
+                                            <th>Statut</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for demande in demandes_doctorat %}
+                                        <tr>
+                                            <td>{{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</td>
+                                            <td>{{ demande.date_demande|date:"d/m/Y" }}</td>
+                                            <td>
+                                                {% if demande.statut == 'en_attente' %}
+                                                    <span class="badge bg-warning">En attente</span>
+                                                {% elif demande.statut == 'en_traitement' %}
+                                                    <span class="badge bg-primary">En traitement</span>
+                                                {% elif demande.statut == 'terminee' %}
+                                                    <span class="badge bg-success">Terminée</span>
+                                                {% elif demande.statut == 'rejetee' %}
+                                                    <span class="badge bg-danger">Rejetée</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <a href="{% url 'demande_diplome_detail' demande.id %}" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i> Voir
+                                                    </a>
+                                                    {% if demande.statut == 'en_attente' %}
+                                                        <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#accepterDiplomeModal{{ demande.id }}">
+                                                            <i class="bi bi-check-circle"></i> Accepter
+                                                        </button>
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejeterDiplomeModal{{ demande.id }}">
+                                                            <i class="bi bi-x-circle"></i> Rejeter
+                                                        </button>
+                                                    {% elif demande.statut == 'en_traitement' %}
+                                                        <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#terminerDiplomeModal{{ demande.id }}">
+                                                            <i class="bi bi-check-circle"></i> Terminer
+                                                        </button>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted text-center mb-0">Aucune demande de doctorat à traiter.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Modales pour la vérification d'authenticité des documents -->
+{% for demande in demandes_diplomes %}
+<div class="modal fade" id="verifierDocumentsModal{{ demande.id }}" tabindex="-1" aria-labelledby="verifierDocumentsModalLabel{{ demande.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="verifierDocumentsModalLabel{{ demande.id }}">Vérification d'authenticité des documents</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Vérifiez l'authenticité des documents fournis par l'étudiant <strong>{{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</strong> pour sa demande de diplôme <strong>{{ demande.type_diplome.type|title }}</strong>.</p>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    <strong>Information :</strong> Vous devez vérifier tous les documents avant de valider ou rejeter la demande.
+                </div>
+                
+                <h6 class="mt-4 mb-3">Documents fournis :</h6>
+                
+                <div class="list-group">
+                    {% for document in demande.documents.all %}
+                    <div class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ document.type_document.nom }}</h6>
+                                <small class="text-muted">Ajouté le {{ document.date_ajout|date:"d/m/Y à H:i" }}</small>
+                            </div>
+                            <div class="btn-group">
+                                <a href="{{ document.fichier.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                    <i class="bi bi-eye"></i> Voir
+                                </a>
+                                <a href="{{ document.fichier.url }}" class="btn btn-sm btn-outline-secondary" download>
+                                    <i class="bi bi-download"></i> Télécharger
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Aucun document n'a été fourni pour cette demande.
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <form action="{% url 'verifier_documents' demande.id %}" method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="resultatVerification{{ demande.id }}" class="form-label">Résultat de la vérification :</label>
+                        <select class="form-select" id="resultatVerification{{ demande.id }}" name="resultat_verification" required>
+                            <option value="" selected disabled>Sélectionnez un résultat...</option>
+                            <option value="authentique">Tous les documents sont authentiques</option>
+                            <option value="non_authentique">Un ou plusieurs documents ne sont pas authentiques</option>
+                            <option value="incomplet">Documents incomplets ou illisibles</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="commentaireVerification{{ demande.id }}" class="form-label">Commentaire (optionnel) :</label>
+                        <textarea class="form-control" id="commentaireVerification{{ demande.id }}" name="commentaire_verification" rows="3" placeholder="Ajoutez un commentaire concernant la vérification des documents..."></textarea>
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> Enregistrer la vérification
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+                                    
+                                        {% if not has_demandes_terminees %}
+                                            <div class="alert alert-info">Aucune demande terminée.</div>
+                                        {% else %}
+                                            <div class="table-responsive">
+                                                <table class="table table-hover">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Étudiant</th>
+                                                            <th>Type de document</th>
+                                                            <th>Date de demande</th>
+                                                            <th>Date de traitement</th>
+                                                            <th>Actions</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for demande in demandes %}
+                                                            {% if demande.statut == 'terminee' %}
+                                                            <tr>
+                                                                <td>{{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</td>
+                                                                <td>{{ demande.type_document.nom }}</td>
+                                                                <td>{{ demande.date_demande|date:"d/m/Y" }}</td>
+                                                                <td>{{ demande.date_traitement|date:"d/m/Y" }}</td>
+                                                                <td>
+                                                                    <a href="{% url 'detail_demande' demande.id %}" class="btn btn-sm btn-outline-primary">Voir</a>
+                                                                </td>
+                                                            </tr>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        {% endif %}
+                                    {% endwith %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tab Étudiants -->
+                <div class="tab-pane fade" id="etudiants">
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h4 class="mb-0">Liste des étudiants</h4>
+                        </div>
+                        <div class="card-body">
+                            {% if etudiants %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Numéro INE</th>
+                                            <th>Nom</th>
+                                            <th>Prénom</th>
+                                            <th>Filière</th>
+                                            <th>Niveau</th>
+                                            <th>Date d'inscription</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for etudiant in etudiants %}
+                                        <tr>
+                                            <td>{{ etudiant.numero_ine }}</td>
+                                            <td>{{ etudiant.nom }}</td>
+                                            <td>{{ etudiant.prenom }}</td>
+                                            <td>{{ etudiant.filiere }}</td>
+                                            <td>{{ etudiant.niveau }}</td>
+                                            <td>{{ etudiant.date_inscription|date:"d/m/Y" }}</td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#supprimerEtudiantModal{{ etudiant.user.id }}">
+                                                        <i class="bi bi-trash"></i> Supprimer
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted text-center mb-0">Aucun étudiant inscrit.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modales pour la suppression des comptes étudiants -->
+{% for etudiant in etudiants %}
+<div class="modal fade" id="supprimerEtudiantModal{{ etudiant.user.id }}" tabindex="-1" aria-labelledby="supprimerEtudiantModalLabel{{ etudiant.user.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="supprimerEtudiantModalLabel{{ etudiant.user.id }}">Supprimer le compte étudiant</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>Attention :</strong> Cette action est irréversible.
+                </div>
+                <p>Êtes-vous sûr de vouloir supprimer le compte de l'étudiant suivant ?</p>
+                <ul class="list-group mb-3">
+                    <li class="list-group-item"><strong>Numéro INE :</strong> {{ etudiant.numero_ine }}</li>
+                    <li class="list-group-item"><strong>Nom :</strong> {{ etudiant.nom }}</li>
+                    <li class="list-group-item"><strong>Prénom :</strong> {{ etudiant.prenom }}</li>
+                    <li class="list-group-item"><strong>Filière :</strong> {{ etudiant.filiere }}</li>
+                </ul>
+                <p class="text-danger">Toutes les demandes associées à cet étudiant seront également supprimées.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form action="{% url 'supprimer_etudiant' etudiant.user.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i> Confirmer la suppression
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% for demande in demandes %}
+{% if demande.statut == 'en_attente' %}
+<!-- Modal Accepter -->
+<div class="modal fade" id="acceptModal{{ demande.id }}" tabindex="-1" aria-labelledby="acceptModalLabel{{ demande.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="acceptModalLabel{{ demande.id }}">Accepter la demande</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir accepter cette demande ?</p>
+                <p><strong>Étudiant :</strong> {{ demande.etudiant.user.username }}</p>
+                <p><strong>Document :</strong> {{ demande.type_document.nom }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form action="/demande/{{ demande.id }}/accepter/" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">Confirmer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Rejeter -->
+<div class="modal fade" id="rejectModal{{ demande.id }}" tabindex="-1" aria-labelledby="rejectModalLabel{{ demande.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectModalLabel{{ demande.id }}">Rejeter la demande</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir rejeter cette demande ?</p>
+                <p><strong>Étudiant :</strong> {{ demande.etudiant.user.username }}</p>
+                <p><strong>Document :</strong> {{ demande.type_document.nom }}</p>
+                <form action="/demande/{{ demande.id }}/rejeter/" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="motif{{ demande.id }}" class="form-label">Motif du rejet :</label>
+                        <textarea class="form-control" id="motif{{ demande.id }}" name="motif" rows="3" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" class="btn btn-danger">Confirmer le rejet</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+{% for demande in demandes %}
+{% if demande.statut == 'en_attente' %}
+<!-- Modal Accepter -->
+<div class="modal fade" id="accepterModal{{ demande.id }}" tabindex="-1" aria-labelledby="accepterModalLabel{{ demande.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="accepterModalLabel{{ demande.id }}">Accepter la demande</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir accepter cette demande ?</p>
+                <p><strong>Étudiant :</strong> {{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</p>
+                <p><strong>Document :</strong> {{ demande.type_document.nom }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form action="{% url 'accepter_demande' demande.id %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">Confirmer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Rejeter -->
+<div class="modal fade" id="rejeterModal{{ demande.id }}" tabindex="-1" aria-labelledby="rejeterModalLabel{{ demande.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejeterModalLabel{{ demande.id }}">Rejeter la demande</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir rejeter cette demande ?</p>
+                <p><strong>Étudiant :</strong> {{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</p>
+                <p><strong>Document :</strong> {{ demande.type_document.nom }}</p>
+                <div class="mb-3">
+                    <label for="motif{{ demande.id }}" class="form-label">Motif du rejet :</label>
+                    <textarea class="form-control" id="motif{{ demande.id }}" name="motif" rows="3" required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form action="{% url 'rejeter_demande' demande.id %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="motif" id="motif_hidden{{ demande.id }}">
+                    <button type="submit" class="btn btn-danger" onclick="document.getElementById('motif_hidden{{ demande.id }}').value = document.getElementById('motif{{ demande.id }}').value">Confirmer le rejet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif demande.statut == 'en_traitement' %}
+<!-- Modal Terminer -->
+<div class="modal fade" id="terminerModal{{ demande.id }}" tabindex="-1" aria-labelledby="terminerModalLabel{{ demande.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="terminerModalLabel{{ demande.id }}">Terminer la demande</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir marquer cette demande comme terminée ?</p>
+                <p><strong>Étudiant :</strong> {{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</p>
+                <p><strong>Document :</strong> {{ demande.type_document.nom }}</p>
+                <div class="mb-3">
+                    <label for="commentaire{{ demande.id }}" class="form-label">Commentaire (optionnel) :</label>
+                    <textarea class="form-control" id="commentaire{{ demande.id }}" name="commentaire" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form action="{% url 'terminer_demande' demande.id %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="commentaire" id="commentaire_hidden{{ demande.id }}">
+                    <button type="submit" class="btn btn-success" onclick="document.getElementById('commentaire_hidden{{ demande.id }}').value = document.getElementById('commentaire{{ demande.id }}').value">Confirmer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+<!-- Modales pour les demandes de diplômes -->
+{% for demande in demandes_diplome %}
+{% if demande.statut == 'en_attente' %}
+<!-- Modal Accepter Diplôme -->
+<div class="modal fade" id="accepterDiplomeModal{{ demande.id }}" tabindex="-1" aria-labelledby="accepterDiplomeModalLabel{{ demande.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="accepterDiplomeModalLabel{{ demande.id }}">Accepter la demande de diplôme</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir accepter cette demande de diplôme ?</p>
+                <p><strong>Étudiant :</strong> {{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</p>
+                <p><strong>Type de diplôme :</strong> {{ demande.type_diplome }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form action="{% url 'admin_accept_demande_diplome' demande.id %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">Confirmer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Rejeter Diplôme -->
+<div class="modal fade" id="rejeterDiplomeModal{{ demande.id }}" tabindex="-1" aria-labelledby="rejeterDiplomeModalLabel{{ demande.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejeterDiplomeModalLabel{{ demande.id }}">Rejeter la demande de diplôme</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir rejeter cette demande de diplôme ?</p>
+                <p><strong>Étudiant :</strong> {{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</p>
+                <p><strong>Type de diplôme :</strong> {{ demande.type_diplome }}</p>
+                <div class="mb-3">
+                    <label for="motif_diplome{{ demande.id }}" class="form-label">Motif du rejet :</label>
+                    <textarea class="form-control" id="motif_diplome{{ demande.id }}" name="motif" rows="3" required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form action="{% url 'admin_reject_demande_diplome' demande.id %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="motif" id="motif_diplome_hidden{{ demande.id }}">
+                    <button type="submit" class="btn btn-danger" onclick="document.getElementById('motif_diplome_hidden{{ demande.id }}').value = document.getElementById('motif_diplome{{ demande.id }}').value">Confirmer le rejet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif demande.statut == 'en_traitement' %}
+<!-- Modal Terminer Diplôme -->
+<div class="modal fade" id="terminerDiplomeModal{{ demande.id }}" tabindex="-1" aria-labelledby="terminerDiplomeModalLabel{{ demande.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="terminerDiplomeModalLabel{{ demande.id }}">Terminer la demande de diplôme</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir marquer cette demande de diplôme comme terminée ?</p>
+                <p><strong>Étudiant :</strong> {{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</p>
+                <p><strong>Type de diplôme :</strong> {{ demande.type_diplome }}</p>
+                <div class="mb-3">
+                    <label for="commentaire_diplome{{ demande.id }}" class="form-label">Commentaire (optionnel) :</label>
+                    <textarea class="form-control" id="commentaire_diplome{{ demande.id }}" name="commentaire" rows="3"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="diplome_pdf{{ demande.id }}" class="form-label">Téléverser le diplôme (PDF) :</label>
+                    <input type="file" class="form-control" id="diplome_pdf{{ demande.id }}" name="diplome_pdf" accept=".pdf">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form action="{% url 'admin_complete_demande_diplome' demande.id %}" method="post" enctype="multipart/form-data" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="commentaire" id="commentaire_diplome_hidden{{ demande.id }}">
+                    <button type="submit" class="btn btn-success" onclick="document.getElementById('commentaire_diplome_hidden{{ demande.id }}').value = document.getElementById('commentaire_diplome{{ demande.id }}').value">Confirmer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endblock %}

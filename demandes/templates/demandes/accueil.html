@@ -1,0 +1,394 @@
+{% extends 'demandes/base.html' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 text-center text-lg-start">
+                <h1 class="display-4 fw-bold mb-4">Gestion des Diplômes Universitaires</h1>
+                <p class="lead mb-4">Plateforme de demande et de gestion des diplômes universitaires pour les étudiants et l'administration.</p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                    <a href="{% url 'login_choice' %}" class="btn btn-primary btn-lg px-4 me-md-2">Se connecter</a>
+                    <a href="{% url 'register_etudiant' %}" class="btn btn-outline-secondary btn-lg px-4">S'inscrire</a>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block text-center">
+                <div class="diploma-image-container">
+                    <i class="fas fa-graduation-cap graduation-icon"></i>
+                    <div class="diploma-card-visual">
+                        <div class="diploma-header">UNIVERSITÉ</div>
+                        <div class="diploma-title">DIPLÔME</div>
+                        <div class="diploma-text">Licence - Master - Doctorat</div>
+                        <div class="diploma-seal"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h2 class="section-title">Nos Services</h2>
+            <p class="section-subtitle">Découvrez les différents diplômes disponibles</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card diploma-card h-100 primary-card">
+                <div class="card-header-custom primary-header"></div>
+                <div class="card-body text-center">
+                    <div class="diploma-icon mb-3">
+                        <i class="fas fa-graduation-cap fa-3x"></i>
+                    </div>
+                    <h3 class="card-title">Licence</h3>
+                    <p class="card-text">Obtenez votre diplôme de Licence en quelques clics.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card diploma-card h-100 accent-card">
+                <div class="card-header-custom accent-header"></div>
+                <div class="card-body text-center">
+                    <div class="diploma-icon mb-3">
+                        <i class="fas fa-award fa-3x"></i>
+                    </div>
+                    <h3 class="card-title">Master</h3>
+                    <p class="card-text">Demandez votre diplôme de Master en toute simplicité.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card diploma-card h-100 success-card">
+                <div class="card-header-custom success-header"></div>
+                <div class="card-body text-center">
+                    <div class="diploma-icon mb-3">
+                        <i class="fas fa-book fa-3x"></i>
+                    </div>
+                    <h3 class="card-title">Doctorat</h3>
+                    <p class="card-text">Récupérez votre diplôme de Doctorat rapidement.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h2 class="section-title">Comment ça marche ?</h2>
+            <p class="section-subtitle">Un processus simple en trois étapes</p>
+        </div>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card process-step-card h-100 primary-card">
+                <div class="card-header-custom primary-header"></div>
+                <div class="card-body text-center">
+                    <div class="process-icon">
+                        <i class="fas fa-user-plus fa-2x"></i>
+                    </div>
+                    <h4 class="step-title">1. Créez votre compte</h4>
+                    <p class="step-text">Inscrivez-vous en tant qu'étudiant pour accéder à la plateforme de gestion des diplômes.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card process-step-card h-100 accent-card">
+                <div class="card-header-custom accent-header"></div>
+                <div class="card-body text-center">
+                    <div class="process-icon">
+                        <i class="fas fa-file-alt fa-2x"></i>
+                    </div>
+                    <h4 class="step-title">2. Faites votre demande</h4>
+                    <p class="step-text">Sélectionnez le type de diplôme souhaité, remplissez le formulaire et téléchargez les documents requis.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card process-step-card h-100 success-card">
+                <div class="card-header-custom success-header"></div>
+                <div class="card-body text-center">
+                    <div class="process-icon">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                    <h4 class="step-title">3. Recevez votre diplôme</h4>
+                    <p class="step-text">Suivez l'état de votre demande dans votre tableau de bord et recevez votre diplôme une fois validé.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        padding: 80px 0;
+        background: linear-gradient(135deg, var(--light-color) 0%, #e9ecef 100%);
+        margin-bottom: 30px;
+    }
+    
+    .diploma-img {
+        transition: transform 0.3s ease;
+        max-height: 400px;
+    }
+    
+    .diploma-img:hover {
+        transform: scale(1.03);
+    }
+    
+    .section-title {
+        color: var(--primary-color);
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .section-subtitle {
+        color: var(--text-light);
+        margin-bottom: 30px;
+    }
+    
+    .diploma-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 10px;
+        overflow: hidden;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        position: relative;
+    }
+    
+    .diploma-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+    
+    .card-header-custom {
+        height: 8px;
+        width: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+    }
+    
+    .primary-header {
+        background: var(--primary-color);
+    }
+    
+    .accent-header {
+        background: var(--accent-color);
+    }
+    
+    .success-header {
+        background: var(--success-color);
+    }
+    
+    .primary-card {
+        border-top: 0;
+    }
+    
+    .accent-card {
+        border-top: 0;
+    }
+    
+    .success-card {
+        border-top: 0;
+    }
+    
+    .primary-card .card-title {
+        color: var(--primary-color);
+    }
+    
+    .accent-card .card-title {
+        color: var(--accent-color);
+    }
+    
+    .success-card .card-title {
+        color: var(--success-color);
+    }
+    
+    .diploma-icon {
+        margin-bottom: 20px;
+    }
+    
+    .diploma-card:nth-child(1) .diploma-icon {
+        color: var(--primary-color);
+    }
+    
+    .diploma-card:nth-child(2) .diploma-icon {
+        color: var(--accent-color);
+    }
+    
+    .diploma-card:nth-child(3) .diploma-icon {
+        color: var(--success-color);
+    }
+    
+    .process-step-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 10px;
+        overflow: hidden;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        position: relative;
+    }
+    
+    .process-step-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+    
+    .step-title {
+        margin: 15px 0;
+        font-weight: 600;
+    }
+    
+    .primary-card .step-title {
+        color: var(--primary-color);
+    }
+    
+    .accent-card .step-title {
+        color: var(--accent-color);
+    }
+    
+    .success-card .step-title {
+        color: var(--success-color);
+    }
+    
+    .step-text {
+        color: var(--text-light);
+    }
+    
+    .process-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .process-step:nth-child(1) .process-icon {
+        background-color: rgba(90, 111, 140, 0.15); /* Primary color with opacity */
+        color: var(--primary-color);
+    }
+    
+    .process-step:nth-child(2) .process-icon {
+        background-color: rgba(208, 169, 143, 0.15); /* Accent color with opacity */
+        color: var(--accent-color);
+    }
+    
+    .process-step:nth-child(3) .process-icon {
+        background-color: rgba(143, 185, 150, 0.15); /* Success color with opacity */
+        color: var(--success-color);
+    }
+    
+    /* Styles pour la représentation visuelle du diplôme */
+    .diploma-image-container {
+        position: relative;
+        width: 100%;
+        height: 350px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        perspective: 1000px;
+    }
+    
+    .graduation-icon {
+        position: absolute;
+        top: -20px;
+        right: 30%;
+        font-size: 3.5rem;
+        color: var(--accent-color);
+        z-index: 10;
+        background: white;
+        border-radius: 50%;
+        padding: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .diploma-card-visual {
+        width: 80%;
+        height: 280px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        border: 8px double var(--secondary-color);
+        border-radius: 10px;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        position: relative;
+        transform-style: preserve-3d;
+        animation: float 6s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0% {
+            transform: translateZ(0) rotateY(0);
+        }
+        50% {
+            transform: translateZ(20px) rotateY(5deg);
+        }
+        100% {
+            transform: translateZ(0) rotateY(0);
+        }
+    }
+    
+    .diploma-header {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--dark-color);
+        margin-bottom: 10px;
+        letter-spacing: 3px;
+    }
+    
+    .diploma-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        margin-bottom: 20px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        letter-spacing: 5px;
+    }
+    
+    .diploma-text {
+        font-size: 1.2rem;
+        color: var(--text-light);
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .diploma-seal {
+        width: 80px;
+        height: 80px;
+        background: radial-gradient(circle, var(--accent-color) 0%, #c09680 100%);
+        border-radius: 50%;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    }
+    
+    .diploma-seal:before {
+        content: '';
+        position: absolute;
+        width: 70px;
+        height: 70px;
+        border: 2px dashed white;
+        border-radius: 50%;
+    }
+    
+    .diploma-seal:after {
+        content: '✓';
+        color: white;
+        font-size: 2rem;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

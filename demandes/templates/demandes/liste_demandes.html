@@ -1,0 +1,62 @@
+{% extends 'demandes/base.html' %}
+
+{% block title %}Mes demandes{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Mes demandes</h3>
+                <a href="{% url 'nouvelle_demande' %}" class="btn btn-light">Nouvelle demande</a>
+            </div>
+            <div class="card-body">
+                {% if demandes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Type de document</th>
+                                    <th>Date de demande</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for demande in demandes %}
+                                <tr>
+                                    <td>{{ demande.type_document.nom }}</td>
+                                    <td>{{ demande.date_demande|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        {% if demande.statut == 'en_attente' %}
+                                            <span class="badge bg-warning text-dark">En attente</span>
+                                        {% elif demande.statut == 'en_traitement' %}
+                                            <span class="badge bg-info">En traitement</span>
+                                        {% elif demande.statut == 'terminee' %}
+                                            <span class="badge bg-success">Terminée</span>
+                                        {% elif demande.statut == 'rejetee' %}
+                                            <span class="badge bg-danger">Rejetée</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'detail_demande' demande.id %}" class="btn btn-sm btn-outline-primary">Détails</a>
+                                        {% if demande.document_pdf and demande.statut == 'terminee' %}
+                                            <a href="{{ demande.document_pdf.url }}" class="btn btn-sm btn-success" target="_blank">Télécharger</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info text-center">
+                        <p>Vous n'avez pas encore fait de demande.</p>
+                        <a href="{% url 'nouvelle_demande' %}" class="btn btn-primary mt-2">Faire une demande</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

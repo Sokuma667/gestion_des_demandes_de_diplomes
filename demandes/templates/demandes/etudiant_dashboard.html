@@ -1,0 +1,93 @@
+{% extends 'demandes/base.html' %}
+
+{% block title %}Tableau de bord Étudiant{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(to right, var(--primary-color), var(--secondary-color)); color: white;">
+                    <h5 class="mb-0">Tableau de bord Étudiant</h5>
+                    <a href="{% url 'nouvelle_demande' %}" class="btn btn-sm btn-light">
+                        <i class="fas fa-plus-circle"></i> Nouvelle demande
+                    </a>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header" style="background: linear-gradient(to right, #f8f9fa, white);">
+                    <h5 class="mb-0">Mes demandes</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if demandes or demandes_diplomes %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Type de diplôme</th>
+                                        <th>Date de demande</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for demande_diplome in demandes_diplomes %}
+                                    <tr>
+                                        <td><span class="badge" style="background-color: var(--primary-color);">{{ demande_diplome.type_diplome }}</span></td>
+                                        <td>{{ demande_diplome.date_demande|date:"d/m/Y" }}</td>
+                                        <td>
+                                            {% if demande_diplome.statut == 'en_attente' %}
+                                                <span class="badge bg-warning">En attente</span>
+                                            {% elif demande_diplome.statut == 'en_traitement' %}
+                                                <span class="badge bg-primary">En traitement</span>
+                                            {% elif demande_diplome.statut == 'terminee' %}
+                                                <span class="badge bg-success">Terminée</span>
+                                            {% elif demande_diplome.statut == 'rejetee' %}
+                                                <span class="badge bg-danger">Rejetée</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'demande_diplome_detail' demande_diplome.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i> Voir détails
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    
+                                    {% for demande in demandes %}
+                                    <tr>
+                                        <td><span class="badge" style="background-color: var(--accent-color);">{{ demande.type_document.nom }}</span></td>
+                                        <td>{{ demande.date_demande|date:"d/m/Y" }}</td>
+                                        <td>
+                                            {% if demande.statut == 'en_attente' %}
+                                                <span class="badge bg-warning">En attente</span>
+                                            {% elif demande.statut == 'acceptee' %}
+                                                <span class="badge bg-success">Acceptée</span>
+                                            {% elif demande.statut == 'rejetee' %}
+                                                <span class="badge bg-danger">Rejetée</span>
+                                            {% elif demande.statut == 'terminee' %}
+                                                <span class="badge bg-info">Terminée</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'detail_demande' demande.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i> Voir détails
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <p class="text-muted mb-2">Vous n'avez pas encore fait de demande de diplôme.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

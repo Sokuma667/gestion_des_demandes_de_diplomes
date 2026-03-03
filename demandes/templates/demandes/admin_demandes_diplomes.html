@@ -1,0 +1,52 @@
+{% extends 'demandes/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Gestion des demandes de diplômes</h2>
+
+    {% if demandes %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Étudiant</th>
+                        <th>Type de diplôme</th>
+                        <th>Date de demande</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for demande in demandes %}
+                        <tr>
+                            <td>{{ demande.etudiant.nom }} {{ demande.etudiant.prenom }}</td>
+                            <td>{{ demande.type_diplome }}</td>
+                            <td>{{ demande.date_demande|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <span class="badge {% if demande.statut == 'en_attente' %}bg-warning
+                                    {% elif demande.statut == 'en_traitement' %}bg-info
+                                    {% elif demande.statut == 'terminee' %}bg-success
+                                    {% else %}bg-danger{% endif %}">
+                                    {{ demande.get_statut_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'demande_diplome_detail' demande.pk %}" class="btn btn-sm btn-info">
+                                    Détails
+                                </a>
+                                <a href="{% url 'admin_demande_diplome_update' demande.pk %}" class="btn btn-sm btn-primary">
+                                    Traiter
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Aucune demande de diplôme n'a été soumise.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'demandes/base.html' %}
+
+{% block title %}Connexion Administrateur{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-gradient-primary text-white">
+                <h3 class="mb-0 text-center">Connexion Administrateur</h3>
+            </div>
+            <div class="card-body">
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <p>Votre nom d'utilisateur et votre mot de passe ne correspondent pas. Veuillez réessayer.</p>
+                </div>
+                {% endif %}
+                
+                <form method="post" action="{% url 'login_admin' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Nom d'utilisateur</label>
+                        <input type="text" name="username" id="id_username" class="form-control" value="admin" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">Mot de passe</label>
+                        <input type="password" name="password" id="id_password" class="form-control" value="1234azer" required>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Se connecter</button>
+                    </div>
+                    <input type="hidden" name="next" value="{% url 'admin_dashboard' %}">
+                </form>
+                
+                <div class="mt-3 text-center">
+                    <p><a href="{% url 'login_choice' %}">Retour au choix du mode de connexion</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

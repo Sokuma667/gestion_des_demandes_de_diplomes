@@ -1,0 +1,72 @@
+{% extends 'demandes/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h2>Demande de {{ demande.type_diplome }}</h2>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5>Informations de la demande</h5>
+                    <p><strong>Date de demande :</strong> {{ demande.date_demande|date:"d/m/Y H:i" }}</p>
+                    <p><strong>Statut :</strong> 
+                        <span class="badge {% if demande.statut == 'en_attente' %}bg-warning
+                            {% elif demande.statut == 'en_traitement' %}bg-info
+                            {% elif demande.statut == 'terminee' %}bg-success
+                            {% else %}bg-danger{% endif %}">
+                            {{ demande.get_statut_display }}
+                        </span>
+                        {% if demande.statut == 'terminee' and demande.diplome_pdf %}
+                            <a href="{% url 'telecharger_diplome' demande.id %}" class="btn btn-success btn-sm ms-2">
+                                <i class="fas fa-download"></i> Télécharger le diplôme
+                            </a>
+                        {% endif %}
+                    </p>
+                    {% if demande.date_traitement %}
+                        <p><strong>Date de traitement :</strong> {{ demande.date_traitement|date:"d/m/Y H:i" }}</p>
+                    {% endif %}
+                    {% if demande.commentaire %}
+                        <p><strong>Commentaire :</strong> {{ demande.commentaire }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <h5>Informations de l'étudiant</h5>
+                    <p><strong>Nom :</strong> {{ demande.etudiant.nom }}</p>
+                    <p><strong>Prénom :</strong> {{ demande.etudiant.prenom }}</p>
+                    <p><strong>Numéro INE :</strong> {{ demande.etudiant.numero_ine }}</p>
+                    <p><strong>Filière :</strong> {{ demande.etudiant.filiere }}</p>
+                    <p><strong>Niveau :</strong> {{ demande.etudiant.niveau }}</p>
+                </div>
+            </div>
+
+            <h5>Documents soumis</h5>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Date de soumission</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in demande.documents_soumis.all %}
+                            <tr>
+                                <td>{{ doc.document_requis.type_document.nom }}</td>
+                                <td>{{ doc.date_soumission|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{{ doc.fichier.url }}" class="btn btn-sm btn-primary" target="_blank">
+                                        Voir le document
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'demandes/base.html' %}
+
+{% block title %}Détail de la demande{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Détail de la demande</h3>
+                <a href="{% url 'etudiant_dashboard' %}" class="btn btn-light">Retour au tableau de bord</a>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Informations générales</h5>
+                        <ul class="list-group">
+                            <li class="list-group-item"><strong>Type de document:</strong> {{ demande.type_document.nom }}</li>
+                            <li class="list-group-item"><strong>Date de demande:</strong> {{ demande.date_demande|date:"d/m/Y H:i" }}</li>
+                            <li class="list-group-item">
+                                <strong>Statut:</strong> 
+                                {% if demande.statut == 'en_attente' %}
+                                    <span class="badge bg-warning text-dark">En attente</span>
+                                {% elif demande.statut == 'en_traitement' %}
+                                    <span class="badge bg-info">En traitement</span>
+                                {% elif demande.statut == 'terminee' %}
+                                    <span class="badge bg-success">Terminée</span>
+                                {% elif demande.statut == 'rejetee' %}
+                                    <span class="badge bg-danger">Rejetée</span>
+                                {% endif %}
+                            </li>
+                            {% if demande.date_traitement %}
+                            <li class="list-group-item"><strong>Date de traitement:</strong> {{ demande.date_traitement|date:"d/m/Y H:i" }}</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Détails supplémentaires</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <h6>Commentaire de l'étudiant:</h6>
+                                <p>{{ demande.commentaire|default:"Aucun commentaire" }}</p>
+                                
+                                {% if demande.statut == 'terminee' and demande.document_pdf %}
+                                <div class="mt-3">
+                                    <a href="{{ demande.document_pdf.url }}" class="btn btn-success" target="_blank">
+                                        <i class="bi bi-download"></i> Télécharger le document
+                                    </a>
+                                </div>
+                                {% elif demande.statut == 'terminee' and not demande.document_pdf %}
+                                <div class="alert alert-info mt-3">
+                                    Le document n'est pas encore disponible au téléchargement.
+                                </div>
+                                {% elif demande.statut == 'rejetee' %}
+                                <div class="alert alert-danger mt-3">
+                                    Votre demande a été rejetée. Veuillez contacter le service de scolarité pour plus d'informations.
+                                </div>
+                                {% else %}
+                                <div class="alert alert-info mt-3">
+                                    Délai de traitement estimé: {{ demande.type_document.delai_traitement }} jour(s)
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Suivi de la demande</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-primary"></div>
+                                <div class="timeline-content">
+                                    <h6>Demande soumise</h6>
+                                    <p class="text-muted">{{ demande.date_demande|date:"d/m/Y H:i" }}</p>
+                                </div>
+                            </div>
+                            
+                            {% if demande.date_traitement %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker {% if demande.statut == 'terminee' %}bg-success{% elif demande.statut == 'rejetee' %}bg-danger{% else %}bg-info{% endif %}"></div>
+                                <div class="timeline-content">
+                                    <h6>{{ demande.get_statut_display }}</h6>
+                                    <p class="text-muted">{{ demande.date_traitement|date:"d/m/Y H:i" }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

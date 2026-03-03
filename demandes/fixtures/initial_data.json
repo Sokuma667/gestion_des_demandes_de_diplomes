@@ -1,0 +1,29 @@
+[
+    {
+        "model": "demandes.typedocument",
+        "pk": 1,
+        "fields": {
+            "nom": "Licence",
+            "description": "Diplôme de Licence",
+            "delai_traitement": 14
+        }
+    },
+    {
+        "model": "demandes.typedocument",
+        "pk": 2,
+        "fields": {
+            "nom": "Master",
+            "description": "Diplôme de Master",
+            "delai_traitement": 14
+        }
+    },
+    {
+        "model": "demandes.typedocument",
+        "pk": 3,
+        "fields": {
+            "nom": "Doctorat",
+            "description": "Diplôme de Doctorat",
+            "delai_traitement": 14
+        }
+    }
+]

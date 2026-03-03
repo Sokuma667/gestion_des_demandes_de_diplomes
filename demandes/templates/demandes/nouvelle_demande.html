@@ -1,0 +1,285 @@
+{% extends 'demandes/base.html' %}
+
+{% block title %}Nouvelle demande{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Nouvelle demande de diplôme</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" id="demande-form" action="">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.type_document.id_for_label }}" class="form-label">Type de diplôme</label>
+                        {{ form.type_document.errors }}
+                        <select name="{{ form.type_document.name }}" id="{{ form.type_document.id_for_label }}" class="form-select" required>
+                            <option value="">Sélectionnez un type de diplôme</option>
+                            {% for type_doc in form.fields.type_document.queryset %}
+                                <option value="{{ type_doc.id }}">{{ type_doc.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Section pour les documents requis -->
+                    <div class="mb-3" id="documents-requis-section" style="display: none;">
+                        <h5 class="mb-3">Documents requis</h5>
+                        <div class="alert alert-info">
+                            <p><i class="bi bi-info-circle me-2"></i>Veuillez fournir les documents suivants pour compléter votre demande de diplôme:</p>
+                            <ul id="documents-requis-list" class="list-unstyled mb-3"></ul>
+                            <p class="mt-2 mb-0"><strong>Important :</strong> Tous les documents doivent être au format PDF et ne pas dépasser 5MB.</p>
+                        </div>
+                        
+                        <div class="row" id="documents-list">
+                            <!-- Champs prédéfinis pour les documents requis de la licence -->
+                            <div class="col-md-6 mb-3 document-form-container licence-doc" style="display: none;">
+                                <div class="card h-100 border-danger">
+                                    <div class="card-body">
+                                        <h6 class="card-title document-title">Relevé de notes L1 <span class="text-danger">*</span></h6>
+                                        <input type="hidden" name="documents[licence_1][document_requis]" value="11">
+                                        <div class="mt-3">
+                                            <label for="fichier_licence_1" class="form-label">Fichier <span class="text-danger">*</span></label>
+                                            <input type="file" name="documents[licence_1][fichier]" id="fichier_licence_1" class="form-control" accept=".pdf">
+                                            <div class="form-text">Format PDF uniquement, max 5MB</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3 document-form-container licence-doc" style="display: none;">
+                                <div class="card h-100 border-danger">
+                                    <div class="card-body">
+                                        <h6 class="card-title document-title">Relevé de notes L2 <span class="text-danger">*</span></h6>
+                                        <input type="hidden" name="documents[licence_2][document_requis]" value="12">
+                                        <div class="mt-3">
+                                            <label for="fichier_licence_2" class="form-label">Fichier <span class="text-danger">*</span></label>
+                                            <input type="file" name="documents[licence_2][fichier]" id="fichier_licence_2" class="form-control" accept=".pdf">
+                                            <div class="form-text">Format PDF uniquement, max 5MB</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3 document-form-container licence-doc" style="display: none;">
+                                <div class="card h-100 border-danger">
+                                    <div class="card-body">
+                                        <h6 class="card-title document-title">Relevé de notes L3 <span class="text-danger">*</span></h6>
+                                        <input type="hidden" name="documents[licence_3][document_requis]" value="13">
+                                        <div class="mt-3">
+                                            <label for="fichier_licence_3" class="form-label">Fichier <span class="text-danger">*</span></label>
+                                            <input type="file" name="documents[licence_3][fichier]" id="fichier_licence_3" class="form-control" accept=".pdf">
+                                            <div class="form-text">Format PDF uniquement, max 5MB</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3 document-form-container licence-doc" style="display: none;">
+                                <div class="card h-100 border-danger">
+                                    <div class="card-body">
+                                        <h6 class="card-title document-title">Attestation de soutenance <span class="text-danger">*</span></h6>
+                                        <input type="hidden" name="documents[licence_4][document_requis]" value="14">
+                                        <div class="mt-3">
+                                            <label for="fichier_licence_4" class="form-label">Fichier <span class="text-danger">*</span></label>
+                                            <input type="file" name="documents[licence_4][fichier]" id="fichier_licence_4" class="form-control" accept=".pdf">
+                                            <div class="form-text">Format PDF uniquement, max 5MB</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Champs prédéfinis pour les documents requis du Master -->
+                            <div class="col-md-6 mb-3 document-form-container master-doc" style="display: none;">
+                                <div class="card h-100 border-danger">
+                                    <div class="card-body">
+                                        <h6 class="card-title document-title">Diplôme de Licence <span class="text-danger">*</span></h6>
+                                        <input type="hidden" name="documents[master_1][document_requis]" value="15">
+                                        <div class="mt-3">
+                                            <label for="fichier_master_1" class="form-label">Fichier <span class="text-danger">*</span></label>
+                                            <input type="file" name="documents[master_1][fichier]" id="fichier_master_1" class="form-control" accept=".pdf">
+                                            <div class="form-text">Format PDF uniquement, max 5MB</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3 document-form-container master-doc" style="display: none;">
+                                <div class="card h-100 border-danger">
+                                    <div class="card-body">
+                                        <h6 class="card-title document-title">Attestation de réussite Master <span class="text-danger">*</span></h6>
+                                        <input type="hidden" name="documents[master_2][document_requis]" value="16">
+                                        <div class="mt-3">
+                                            <label for="fichier_master_2" class="form-label">Fichier <span class="text-danger">*</span></label>
+                                            <input type="file" name="documents[master_2][fichier]" id="fichier_master_2" class="form-control" accept=".pdf">
+                                            <div class="form-text">Format PDF uniquement, max 5MB</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Champs prédéfinis pour les documents requis du Doctorat -->
+                            <div class="col-md-6 mb-3 document-form-container doctorat-doc" style="display: none;">
+                                <div class="card h-100 border-danger">
+                                    <div class="card-body">
+                                        <h6 class="card-title document-title">Diplôme de Licence <span class="text-danger">*</span></h6>
+                                        <input type="hidden" name="documents[doctorat_1][document_requis]" value="17">
+                                        <div class="mt-3">
+                                            <label for="fichier_doctorat_1" class="form-label">Fichier <span class="text-danger">*</span></label>
+                                            <input type="file" name="documents[doctorat_1][fichier]" id="fichier_doctorat_1" class="form-control" accept=".pdf">
+                                            <div class="form-text">Format PDF uniquement, max 5MB</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3 document-form-container doctorat-doc" style="display: none;">
+                                <div class="card h-100 border-danger">
+                                    <div class="card-body">
+                                        <h6 class="card-title document-title">Diplôme de Master <span class="text-danger">*</span></h6>
+                                        <input type="hidden" name="documents[doctorat_2][document_requis]" value="18">
+                                        <div class="mt-3">
+                                            <label for="fichier_doctorat_2" class="form-label">Fichier <span class="text-danger">*</span></label>
+                                            <input type="file" name="documents[doctorat_2][fichier]" id="fichier_doctorat_2" class="form-control" accept=".pdf">
+                                            <div class="form-text">Format PDF uniquement, max 5MB</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3 document-form-container doctorat-doc" style="display: none;">
+                                <div class="card h-100 border-danger">
+                                    <div class="card-body">
+                                        <h6 class="card-title document-title">Attestation de réussite Doctorat <span class="text-danger">*</span></h6>
+                                        <input type="hidden" name="documents[doctorat_3][document_requis]" value="19">
+                                        <div class="mt-3">
+                                            <label for="fichier_doctorat_3" class="form-label">Fichier <span class="text-danger">*</span></label>
+                                            <input type="file" name="documents[doctorat_3][fichier]" id="fichier_doctorat_3" class="form-control" accept=".pdf">
+                                            <div class="form-text">Format PDF uniquement, max 5MB</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Les formulaires de documents dynamiques seront ajoutés ici -->
+                        </div>
+                        
+                        <div class="text-end mt-3">
+                            <button type="button" id="add-document-btn" class="btn btn-outline-primary">
+                                <i class="bi bi-plus-circle me-1"></i> Ajouter un autre document
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.commentaire.id_for_label }}" class="form-label">Commentaire (optionnel)</label>
+                        {{ form.commentaire.errors }}
+                        <textarea name="{{ form.commentaire.name }}" id="{{ form.commentaire.id_for_label }}" class="form-control" rows="4" placeholder="Précisez ici toute information supplémentaire concernant votre demande...">{{ form.commentaire.value|default:'' }}</textarea>
+                        <div class="form-text">Vous pouvez ajouter des informations complémentaires concernant votre demande.</div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h5>Informations importantes</h5>
+                        <ul>
+                            <li>Votre demande sera traitée dans les meilleurs délais.</li>
+                            <li>Vous pourrez suivre l'état de votre demande dans votre tableau de bord.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'etudiant_dashboard' %}" class="btn btn-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">Soumettre la demande</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const typeSelect = document.getElementById('id_type_document');
+    const documentsSection = document.getElementById('documents-requis-section');
+    const documentsList = document.getElementById('documents-requis-list');
+    const form = document.getElementById('demande-form');
+    
+    // Afficher/masquer sections par type de diplôme - SIMPLIFIÉ
+    function updateDocuments() {
+        // Masquer tout d'abord
+        document.querySelectorAll('.licence-doc, .master-doc, .doctorat-doc').forEach(doc => {
+            doc.style.display = 'none';
+        });
+        
+        if (!typeSelect.value) {
+            documentsSection.style.display = 'none';
+            return;
+        }
+        
+        documentsSection.style.display = 'block';
+        
+        // Afficher les documents selon le type sélectionné
+        if (typeSelect.value === '1') { // Licence
+            document.querySelectorAll('.licence-doc').forEach(doc => {
+                doc.style.display = 'block';
+            });
+            documentsList.innerHTML = `
+                <li class="fw-bold mb-2">Documents obligatoires <span class="text-danger">*</span></li>
+                <li class="ms-3 mb-1"><i class="bi bi-file-earmark-text me-2"></i>Relevé de notes L1 <span class="text-danger">*</span></li>
+                <li class="ms-3 mb-1"><i class="bi bi-file-earmark-text me-2"></i>Relevé de notes L2 <span class="text-danger">*</span></li>
+                <li class="ms-3 mb-1"><i class="bi bi-file-earmark-text me-2"></i>Relevé de notes L3 <span class="text-danger">*</span></li>
+                <li class="ms-3 mb-1"><i class="bi bi-file-earmark-text me-2"></i>Attestation de soutenance <span class="text-danger">*</span></li>
+            `;
+        } else if (typeSelect.value === '2') { // Master
+            document.querySelectorAll('.master-doc').forEach(doc => {
+                doc.style.display = 'block';
+            });
+            documentsList.innerHTML = `
+                <li class="fw-bold mb-2">Documents obligatoires <span class="text-danger">*</span></li>
+                <li class="ms-3 mb-1"><i class="bi bi-file-earmark-text me-2"></i>Diplôme de Licence <span class="text-danger">*</span></li>
+                <li class="ms-3 mb-1"><i class="bi bi-file-earmark-text me-2"></i>Attestation de réussite Master <span class="text-danger">*</span></li>
+            `;
+        } else if (typeSelect.value === '3') { // Doctorat
+            document.querySelectorAll('.doctorat-doc').forEach(doc => {
+                doc.style.display = 'block';
+            });
+            documentsList.innerHTML = `
+                <li class="fw-bold mb-2">Documents obligatoires <span class="text-danger">*</span></li>
+                <li class="ms-3 mb-1"><i class="bi bi-file-earmark-text me-2"></i>Diplôme de Licence <span class="text-danger">*</span></li>
+                <li class="ms-3 mb-1"><i class="bi bi-file-earmark-text me-2"></i>Diplôme de Master <span class="text-danger">*</span></li>
+                <li class="ms-3 mb-1"><i class="bi bi-file-earmark-text me-2"></i>Attestation de réussite Doctorat <span class="text-danger">*</span></li>
+            `;
+        }
+    }
+    
+    // Mettre à jour au changement de type
+    typeSelect.addEventListener('change', updateDocuments);
+    
+    // Exécuter au chargement si un type est déjà sélectionné
+    if (typeSelect.value) {
+        updateDocuments();
+    }
+
+    // Gestion de la soumission du formulaire
+    form.addEventListener('submit', function(e) {
+        const visibleRequiredInputs = Array.from(form.querySelectorAll('input[type="file"]'))
+            .filter(input => input.closest('.document-form-container')?.style.display !== 'none');
+
+        let allFilesPresent = true;
+        visibleRequiredInputs.forEach(input => {
+            if (!input.files || !input.files[0]) {
+                allFilesPresent = false;
+            }
+        });
+
+        if (!allFilesPresent) {
+            e.preventDefault();
+            alert('Veuillez fournir tous les documents requis');
+            return false;
+        }
+        return true;
+    });
+});
+</script>
+{% endblock content %}
